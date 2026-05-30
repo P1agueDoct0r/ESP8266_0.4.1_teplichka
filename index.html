@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+
+body{
+  font-family:"Comic Sans MS";
+  background:#BED38E;
+  margin:0;
+  padding:20px;
+  box-sizing:border-box;
+}
+
+#blocks{
+  max-width:380px;
+  margin:0 auto;
+}
+
+
+@media (min-width:701px){
+  body{
+    padding:40px 0;
+  }
+}
+
+.block{
+  background:#ECF2DE;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:20px;
+  width:100%;
+  box-sizing:border-box;   
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  padding:10px;
+  cursor:pointer;
+}
+
+.header .title{
+  margin-right:auto;
+}
+
+.title{
+  font-size:22px;
+  font-weight:bold;
+}
+
+.powerBtn{
+  width:26px;
+  height:26px;
+  border-radius:8px;
+  margin-right:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  background:#CCCCCC;
+  transition:0.3s;
+}
+
+.powerBtn.on{
+  background:#BED38E;
+}
+
+.powerBtn:active{
+  transform:scale(0.9);
+}
+
+.powerIcon{
+  position:relative;
+  width:16px;
+  height:16px;
+}
+
+.powerIcon::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:2px solid #6C757E;
+  border-radius:50%;
+  z-index:1;
+}
+
+.powerBtn.on .powerIcon::before{
+  border-color:#095322;
+}
+
+.powerIcon::after{
+  content:"";
+  position:absolute;
+  top:-3px;
+  left:50%;
+  transform:translateX(-50%);
+  width:6px;               
+  height:8px;
+  background:#CCCCCC;
+  z-index:2;          
+}
+
+.powerBtn.on .powerIcon::after{
+  background:#BED38E;
+}
+
+.powerIcon span{
+  position:absolute;
+  width:2px;
+  height:8px;
+  background:#6C757E;
+  left:50%;
+  top:-2px;
+  transform:translateX(-50%);
+  z-index:3;              
+}
+
+.powerBtn.on .powerIcon span{
+  background:#095322;
+}
+
+.calendarSlide{
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.slide-left{
+  transform: translateX(-40px);
+  opacity:0;
+}
+
+.slide-right{
+  transform: translateX(40px);
+  opacity:0;
+}
+
+.switch{
+  width:50px;
+  height:26px;
+  border-radius:15px;
+  background:#CCCCCC;
+  position:relative;
+  transition:0.3s;
+}
+
+.switch.on{background:#095322}
+
+.switch::after{
+  content:"";
+  width:22px;
+  height:22px;
+  background:#fff;
+  border-radius:50%;
+  position:absolute;
+  top:2px;
+  left:2px;
+  transition:.3s
+}
+
+.switch.on::after{left:26px}
+
+.content{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height 0.6s ease;
+  padding:0 10px;
+}
+
+.content{
+  box-sizing:border-box;
+}
+
+.block.open .content{
+  max-height:2000px;
+  padding:10px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns: 1fr auto;
+  align-items:center;
+  margin-bottom:10px;
+}
+
+#b3.open .content{
+  max-height:2000px;
+}
+
+ /* поля для перем.инф. */
+input{
+  width:80px;                 
+  padding:4px;
+  font-family:"Comic Sans MS";
+  border:1px solid rgba(153,153,153,0.6); 
+  border-radius:4px;
+  background:#ffffff;
+  box-sizing:border-box;
+}
+
+#b3 input{
+  width:50px;
+}
+
+input::placeholder{
+  color:#6c757d;
+  opacity:1;
+}
+
+/* кнопка сохранить*/
+button{
+  margin-top:25px;
+  padding:6px 18px;
+  border:none;
+  border-radius:12px;
+  background:#095322;
+  color:#ECF2DE;
+  font-family:"Comic Sans MS";
+  font-size:16px;
+  cursor:pointer;
+  transition:0.15s;
+}
+
+button:active{
+  transform:scale(0.9);
+  background:#0b6b2c;
+}
+
+hr{
+  border:none;
+  border-top:1px solid rgba(153,153,153,0.6);
+  margin:25px 10px 20px 10px;
+}
+
+/* ===== ЖУРНАЛ СОБЫТИЙ ===== */
+
+#b4.open .content{
+  max-height:550px;    /* длина открытого блока по вертикали */
+  overflow-y:auto;
+}
+
+/* таблица */
+.logTable{
+  width:100%;
+  background:#FFFFFF;
+  border-collapse:collapse;
+  font-size:12px;
+}
+
+/* ячейки */
+.logTable td{
+  border:2px solid #ECF2DE;   /* цвет и толщина */
+  padding:6px;
+  text-align:center;          /* центрирование */
+  vertical-align:middle;
+}
+
+.logIcon{
+  width:20px;
+}
+
+.logDate{
+  width:80px;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.logText{
+  width:auto;
+}
+
+.calHr{
+  margin:30px 10px 30px 10px;
+}
+
+.calendarWrap{
+  margin-top:20px;
+}
+
+.calendarBox{
+  background:#fff;
+  padding:15px;
+  border-radius:12px;
+  box-sizing:border-box;
+  width:100%;
+  transition: all 0.35s ease;
+}
+
+.calTitle{
+  font-weight:bold;
+  text-align:center;
+  line-height:32px;
+}
+
+.calGrid{
+  display:grid;
+  grid-template-columns:repeat(7, 1fr);
+  gap:4px;  
+}
+
+.calDay{
+  width:75%;
+  aspect-ratio:1/1;
+  border-radius:50%;
+  background:#ECF2DE;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  margin:auto;
+  box-sizing:border-box;
+  border:2px solid transparent;
+  position:relative;
+}
+
+.calDot{
+  position:absolute;
+  top:0.5px;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+}
+
+.calDot{   /* одна точка — по центру */
+  left:50%;
+  transform:translateX(-50%);
+}
+
+/* две точки как Ё */
+.calDotLeft{
+  left:35%;
+  transform:translateX(-50%);
+}
+
+.calDotRight{
+  left:65%;
+  transform:translateX(-50%);
+}
+
+.calDay.watered{
+  background:#BED38E;
+}
+
+.calDay.today{
+  border:2px solid #095322;
+}
+
+.periodField{
+  position:relative;
+  width:80px; 
+}
+
+.periodField input{
+  width:100%;
+  padding-right:40px;
+}
+
+.periodField span{
+  position:absolute;
+  right:8px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:12px;
+  color:#6c757d;
+  pointer-events:none;
+}
+
+#logDropdown{
+ font-size:14px;
+  overflow:hidden;
+  max-height:0;
+  transition:max-height 0.3s ease;
+  border:none;
+}
+
+#logDropdown.open{
+  max-height:200px;
+  border:1px solid #ccc;
+}
+
+.calHeader{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+
+.calBtn{
+  width:32px;
+  height:32px;
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:22px;
+  font-weight:bold;
+  color:#095322;
+  line-height:1;
+  transition:0.15s;
+}
+
+.calBtn:active{
+  transform:scale(0.9);
+}
+
+.calBtn.active{
+  background:#BED38E;
+}
+
+.calBtn.disabled{
+  background:#ECF2DE;
+  cursor:default;
+}
+
+.calDay.future{
+  border:2px dashed #BED38E;
+}
+
+/* ===== КЛИМАТ ГРАФИКИ ===== */
+
+.chartBox{
+  background:#ffffff;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:20px;
+}
+
+.chartHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:6px;
+}
+
+.chartTitle{
+  font-weight:bold;
+}
+
+.chartScale{
+  font-weight:bold;
+}
+
+.chartCanvas{
+width:100%;
+height:100%;
+}
+
+.climateArrowBtn{
+  font-size:14px;
+  font-weight:normal;
+}
+
+</style>
+</head>
+<body>
+
+<div id="blocks"></div>
+
+<script>
+
+const names=[
+"💡 Освещение",
+"💧 Орошение",
+"💨 Аэрация",
+"📈 Климат",
+"📝 Журнал событий"
+];
+
+const blocks=document.getElementById("blocks");
+
+/* ===== ВАРИАНТ ===== */
+
+function variant(i,v,withHr=true){
+let line = `
+<br>
+<b>Вариант ${v}</b><br><br>
+<div class="row">
+  <div>Время включения</div>
+  <input type="time" id="t${v}${i}" placeholder="чч:мм">
+</div>
+<div class="row">
+  <div>Время работы</div>
+  <input id="d${v}${i}" placeholder="чч:мм:сс">
+</div>
+<div class="row">
+  <div>
+    Включать один раз<br>через каждые
+  </div>
+  <div class="periodField">
+    <input type="number" id="p${v}${i}">
+    <span>дней</span>
+  </div>
+</div>
+`;
+if(withHr) line+=`<hr>`;
+return line;
+}
+
+/* ===== БЛОКИ ===== */
+
+function relayBlock(i){
+let v="";
+if(i==1){
+v += `<br><b>НАСОС ПОБОЛЬШЕ</b><div style="margin-bottom:18px;"></div>`;
+v += variant(i,1);
+v += variant(i,2,false);                                       // без серой линии перед сохранить
+v += `<button onclick="save(${i})">Сохранить</button>`;
+v += `<hr>`;
+v += `<br><b>НАСОС ПОМЕНЬШЕ</b><div style="margin-bottom:18px;"></div>`;
+v += variant(3,1);
+v += variant(3,2,false);                                       // без серой линии перед сохранить
+v += `<button onclick="save(${i})">Сохранить</button>`;
+}
+else{
+for(let k=1;k<=2;k++){
+   v+=variant(i,k);
+}
+v+=variant(i,3,false); // последняя без линии
+}
+let calendarPart="";           // календарь только для блока Орошение
+if(i==1){
+  calendarPart=`
+    <hr class="calHr">
+    <div class="calendarWrap">
+      <div id="calendarContainer"></div>
+    </div>
+  `;
+}
+return `
+<div class="block" id="b${i}">
+ <div class="header" onclick="tog(${i})">
+  <div class="title">${names[i]}</div>
+ ${i==1 ? `
+<div style="
+display:flex;
+flex-direction:column;
+gap:8px;
+">
+
+<!-- насос побольше -->
+<div style="
+display:flex;
+align-items:center;
+">
+<div class="powerBtn on"
+id="pb1"
+onclick="event.stopPropagation();toggleBlock(1)">
+<div class="powerIcon"><span></span></div>
+</div>
+<div class="switch"
+id="sw1"
+onclick="event.stopPropagation();toggle(1)">
+</div>
+</div>
+
+<!-- насос поменьше -->
+<div style="
+display:flex;
+align-items:center;
+">
+<div class="powerBtn on"
+id="pb3"
+onclick="event.stopPropagation();toggleBlock(3)">
+<div class="powerIcon"><span></span></div>
+</div>
+<div class="switch"
+id="sw3"
+onclick="event.stopPropagation();toggle(3)">
+</div>
+</div>
+</div>
+` : `
+<div class="powerBtn on"
+id="pb${i}"
+onclick="event.stopPropagation();toggleBlock(${i})">
+<div class="powerIcon"><span></span></div>
+</div>
+<div class="switch"
+id="sw${i}"
+onclick="event.stopPropagation();toggle(${i})">
+</div>
+`}
+ </div>
+ <div class="content">
+   ${v}
+<!-- ОБЩАЯ КНОПКА СОХРАНИТЬ -->
+   ${i!=1 ? `<button onclick="save(${i})">Сохранить</button>` : ``}
+   ${calendarPart}
+ </div>
+</div>`;
+}
+
+function toggleBlock(i){
+ fetch("/block?i="+i)
+ .then(()=>fullUpdate());
+}
+
+function logBlock(){
+return `
+<div class="block" id="b4">
+ <div class="header" onclick="tog(4)">
+  <div class="title">📝 Журнал событий</div>
+ </div>
+ <div class="content">
+  <!-- ПОЛЕ ВЫБОРА ДАТЫ -->
+  <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+    <input
+      id="logDate"
+      type="text"
+      placeholder="дд.мм.гггг"
+      maxlength="10"
+      style="width:120px;text-align:center;"
+      oninput="loadLog()"
+    >
+  </div>
+   <table class="logTable" id="logTable"></table>
+ </div>
+</div>`;
+}
+
+function climateBlock(){
+let html="";
+
+/* ===== ГРАФИКИ ===== */
+for(let s=1;s<=3;s++){
+
+html+=`
+<div style="
+font-weight:bold;
+margin-bottom:12px;
+margin-top:${s==1 ? "0" : "36"}px;
+">
+ЯРУС — №${s}
+</div>
+`;
+
+html+=`
+<div class="chartBox">
+<div class="chartHeader">
+<div class="chartTitle">Температура, °C</div>
+<div class="chartScale" id="scale${s}_temp">1 час</div>
+</div>
+<div class="chartCanvas">
+<canvas id="tempChart${s}"></canvas>
+</div>
+</div>
+
+<div class="chartBox">
+<div class="chartHeader">
+<div class="chartTitle">Влажность, %</div>
+<div class="chartScale" id="scale${s}_hum">1 час</div>
+</div>
+<div class="chartCanvas">
+<canvas id="humChart${s}"></canvas>
+</div>
+</div>
+`;
+
+html+=`
+<div style="margin-bottom:10px;">
+  <div><b>Предельные значения:</b></div>
+  <br>
+  <div class="row">
+    <div>температура, °C:</div>
+    <div>
+      <input id="tmin${s}" placeholder="00,0"> —
+      <input id="tmax${s}" placeholder="99,9">
+    </div>
+  </div>
+  <div class="row">
+    <div>влажность, %:</div>
+    <div>
+      <input id="hmin${s}" placeholder="00,0"> —
+      <input id="hmax${s}" placeholder="99,9">
+    </div>
+  </div>
+</div>
+`;
+
+/* ===== РАЗДЕЛЕНИЕ ПОСЛЕ 2 И 4 ГРАФИКА ===== */
+if(s<3){
+  html+=`<hr>`;
+   }
+}
+return `
+<div class="block" id="b3">
+ <div class="header" onclick="tog(3)">
+  <div class="title">📈 Климат</div>
+ </div>
+ <div class="content">
+<!-- КНОПКИ МАСШТАБА И ПЕРИОДА -->
+<div style="
+display:flex;
+gap:10px;
+margin-bottom:15px;
+justify-content:flex-start;
+align-items:center;
+">
+<div class="calBtn active" onclick="scaleDown()">−</div>
+<div class="calBtn active" onclick="scaleUp()">+</div>
+<div class="calBtn active climateArrowBtn" onclick="periodBack()">❮</div>
+<div class="calBtn active climateArrowBtn" onclick="periodForward()">❯</div>
+</div>
+${html}
+<button onclick="saveClimate()">Сохранить</button>
+ </div>
+</div>`;
+}
+
+function saveClimate(){
+  let q="/saveClimate?";
+  for(let i=1;i<=3;i++){
+    q+=`&tmin${i}=${document.getElementById("tmin"+i).value}`;
+    q+=`&tmax${i}=${document.getElementById("tmax"+i).value}`;
+    q+=`&hmin${i}=${document.getElementById("hmin"+i).value}`;
+    q+=`&hmax${i}=${document.getElementById("hmax"+i).value}`;
+  }
+  fetch(q);
+}
+
+function applyClimateData(data){
+  for(let i=1;i<=3;i++){
+    document.getElementById("tmax"+i).value = data["tmax"+i] ?? "";
+    document.getElementById("tmin"+i).value = data["tmin"+i] ?? "";
+    document.getElementById("hmax"+i).value = data["hmax"+i] ?? "";
+    document.getElementById("hmin"+i).value = data["hmin"+i] ?? "";
+  }
+}
+
+function simpleBlock(i){
+return `
+<div class="block" id="b${i}">
+ <div class="header" onclick="tog(${i})">
+  <div class="title">${names[i]}</div>
+ </div>
+ <div class="content"></div>
+</div>`;
+}
+
+blocks.innerHTML=
+relayBlock(0)+
+relayBlock(1)+
+relayBlock(2)+
+climateBlock()+
+logBlock();
+
+/* ===== ЖУРНАЛ ===== */
+function decodeEvent(line){
+  let parts = line.split(";");
+  if(parts.length < 3) return null;
+  let dateTime = parts[0];
+  let type = parts[1];
+  let value = parts[2].trim();
+  let datePart = dateTime.split(" ")[0];
+  let timePart = dateTime.split(" ")[1];
+  if(type=="R0") return value=="1" ? "освещение включено" : "освещение выключено";
+  if(type=="R1") return value=="1" ? "орошение побольше включено" : "орошение побольше выключено";
+  if(type=="R2") return value=="1" ? "аэрация включена" : "аэрация выключена";
+  if(type=="R3") return value=="1" ? "орошение поменьше включено" : "орошение поменьше выключено";
+  if(type=="WIFI") return value=="1" ? "связь установлена" : "связь потеряна";
+  if(type=="BOOT") return "включение микроконтроллера";
+  if(type=="tHigh"){
+    let p = value.split(" ");
+    return `высокая температура:<br>${p[0]} ярус - ${p[1]}°C ${p[2]}`;
+  }
+  if(type=="tLow"){
+    let p = value.split(" ");
+    return `низкая температура:<br>${p[0]} ярус - ${p[1]}°C ${p[2]}`;
+  }
+  if(type=="hHigh"){
+    let p = value.split(" ");
+    return `высокая влажность:<br>${p[0]} ярус - ${p[1]}% ${p[2]}`;
+  }
+  if(type=="hLow"){
+    let p = value.split(" ");
+    return `низкая влажность:<br>${p[0]} ярус - ${p[1]}% ${p[2]}`;
+  }
+  if(type=="tNormal"){
+    let p = value.split(" ");
+    return `температура нормализовалась:<br>${p[0]} ярус - ${p[1]}°C`;
+  }
+  if(type=="hNormal"){
+    let p = value.split(" ");
+    return `влажность нормализовалась:<br>${p[0]} ярус - ${p[1]}%`;
+  }
+  if(type=="avgT" || type=="avgH"){
+    let title = type=="avgT"
+      ? "средняя температура:"
+      : "средняя влажность:";
+    let items = value.trim().split("#").filter(x=>x);
+    let result = title + "<br>";
+    items.forEach(i=>{
+      let p = i.trim().split(" ");
+      if(p.length >= 2){
+        let num = p[0];
+        let val = p[1].replace(".", ",");
+        result += "ярус " + num + " - " + val + "<br>";
+      }
+    });
+    return result;
+  }
+  return null;
+}
+
+function loadLog(){
+ fetch("/log")
+ .then(r=>r.text())
+ .then(text=>{
+   let table=document.getElementById("logTable");
+   table.innerHTML="";
+   let lines=text.trim().split("\n");
+   let filtered=[];
+   
+   lines.forEach(l=>{
+  if(!l) return;
+// оставляем только события
+  if(
+    l.includes(";R0;") ||
+    l.includes(";R1;") ||
+    l.includes(";R2;") ||
+    l.includes(";R3;") ||
+    l.includes(";WIFI;") ||
+    l.includes(";BOOT;") ||
+    l.includes(";avgT;") ||
+    l.includes(";avgH;") ||
+    l.includes(";tHigh;") ||
+    l.includes(";tLow;") ||
+    l.includes(";hHigh;") ||
+    l.includes(";hLow;") ||
+    l.includes(";tNormal;") ||
+    l.includes(";hNormal;")
+  ){
+    filtered.push(l);
+  }
+});
+
+let dateField = document.getElementById("logDate");
+let selectedDate = dateField.value.trim();
+if(selectedDate.length === 10){
+  let parts = selectedDate.split(".");
+  if(parts.length === 3){
+    let day = parts[0];
+    let month = parts[1];
+    let year = parts[2];
+    let targetDate = `${year}-${month}-${day}`;
+    filtered = filtered.filter(l=>{
+      return l.startsWith(targetDate);
+    });
+  }
+}
+else{                                // если поле пустое — показываем последние 100 событий
+  if(filtered.length > 100){
+    filtered = filtered.slice(filtered.length - 100);
+  }
+}
+  
+   filtered.reverse().forEach(l=>{
+  let parts=l.split(";");
+  if(parts.length<3) return;
+  let dateTime=parts[0];
+  let datePart=dateTime.split(" ")[0];
+  let timePart=dateTime.split(" ")[1];
+  let dateArr=datePart.split("-");
+  let date=
+    dateArr[2]+"."+
+    dateArr[1]+"."+
+    dateArr[0];
+  let msg=decodeEvent(l);
+  table.innerHTML+=`
+  <tr>
+    <td class="logIcon">${getIcon(l)}</td>
+    <td>${date}<br>${timePart}</td>
+    <td>${msg}</td>
+  </tr>`;
+});
+ });
+}
+
+function getIcon(line){
+ if(line.includes(";R0;")) return "💡";
+ if(line.includes(";R1;")) return "💧";
+ if(line.includes(";R2;")) return "💨";
+ if(line.includes(";R3;")) return "💧";
+ if(line.includes("WIFI")) return "📡";
+ if(line.includes("BOOT")) return "🔌";
+ if(line.includes("avgT")) return "🌡";
+ if(line.includes("avgH")) return "💦";
+ if(line.includes("tLow")) return "🚨";
+ if(line.includes("tHigh")) return "🚨";
+ if(line.includes("hLow")) return "🚨";
+ if(line.includes("hHigh")) return "🚨";
+ if(line.includes("tNormal")) return "✅";
+ if(line.includes("hNormal")) return "✅";
+ return "•";
+}
+
+/* ===== ОБЩЕЕ ===== */
+
+function tog(i){
+ let block=document.getElementById("b"+i);
+ block.classList.toggle("open");
+ setTimeout(()=>{
+ if(i==4 && block.classList.contains("open")){
+ loadLog();
+  }
+ if(i==1 && block.classList.contains("open")){
+ loadCalendar();
+  }
+ if(i==3 && block.classList.contains("open")){
+ loadClimate();
+  }
+ },100);
+}
+
+function toggle(i){
+  fetch("/toggle?i="+i)
+  .then(()=>{
+    let sw = document.getElementById("sw"+i);
+    sw.classList.toggle("on");
+  });
+}
+
+function save(i){
+ let q="/save?i="+i;
+ if(i==1){
+ for(let v=1;v<=2;v++)
+  q+=`&t${v}=${t(v,i).value}&d${v}=${d(v,i).value}&p${v}=${p(v,i).value}`;
+ for(let v=1;v<=2;v++)
+  q+=`&t${v}3=${t(v,3).value}&d${v}3=${d(v,3).value}&p${v}3=${p(v,3).value}`;
+}
+else{
+ for(let v=1;v<=3;v++)
+  q+=`&t${v}=${t(v,i).value}&d${v}=${d(v,i).value}&p${v}=${p(v,i).value}`;
+}
+ fetch(q).then(()=>fullUpdate());
+}
+const t=(v,i)=>document.getElementById("t"+v+i);
+const d=(v,i)=>document.getElementById("d"+v+i);
+const p=(v,i)=>document.getElementById("p"+v+i);
+
+function fullUpdate(){
+
+fetch("/status")
+.then(r=>r.json())
+.then(j=>{
+  for(let i=0;i<4;i++){
+    let sw=document.getElementById("sw"+i);
+    if(sw) sw.classList.toggle("on",j["r"+i]);
+
+    let pb=document.getElementById("pb"+i);
+    if(pb) pb.classList.toggle("on",j["b"+i]);
+
+    for(let v=1;v<=3;v++){
+      let tf=t(v,i);
+      let df=d(v,i);
+      let pf=p(v,i);
+
+      if(!tf || !df || !pf) continue;
+
+      tf.value=j[`t${v}${i}`]||"";
+      df.value=j[`d${v}${i}`]||"";
+      pf.value=j[`p${v}${i}`]||"";
+      pf.dataset.start=j[`s${v}${i}`]||"";
+    }
+  }
+
+  loadCalendar();
+});
+
+fetch("/getClimate")
+.then(r=>r.json())
+.then(c=>{
+  for(let i=1;i<=3;i++){
+    document.getElementById("tmin"+i).value = c["tmin"+i] ?? "";
+    if(c["tmin"+i]===null) document.getElementById("tmin"+i).value="";
+
+    document.getElementById("tmax"+i).value = c["tmax"+i] ?? "";
+    if(c["tmax"+i]===null) document.getElementById("tmax"+i).value="";
+
+    document.getElementById("hmin"+i).value = c["hmin"+i] ?? "";
+    if(c["hmin"+i]===null) document.getElementById("hmin"+i).value="";
+
+    document.getElementById("hmax"+i).value = c["hmax"+i] ?? "";
+    if(c["hmax"+i]===null) document.getElementById("hmax"+i).value="";
+  }
+})
+.catch(e=>console.log(e));
+
+}
+
+function checkVersion(){
+ fetch("/status").then(r=>r.json()).then(j=>{
+  for(let i=0;i<4;i++)
+   document.getElementById("sw"+i).classList.toggle("on",j["r"+i]);
+ });
+}
+let currentMonthOffset=0;
+
+function loadCalendar(){
+ if(!document.getElementById("calendarContainer"))return;
+let now=new Date();
+ now.setMonth(now.getMonth()+currentMonthOffset);
+ let y=now.getFullYear();
+ let m=now.getMonth()+1;
+ fetch(`/calendar?y=${y}&m=${m}`)
+ .then(r=>r.json())
+ .then(data=>{
+   let future=calculateFutureDays(y,m);
+   drawCalendar(
+  document.getElementById("calendarContainer"),
+  y,m,
+  data.big,data.small,data.today,
+  future.big,future.small
+);
+ });
+}
+
+function calculateFutureDays(y,m){
+ let result = {
+   big: [],
+   small: []
+ };
+ let today=new Date();
+ let monthStart=new Date(y,m-1,1);
+ let monthEnd=new Date(y,m,0);
+for(let v=1; v<=2; v++){
+  let configs = [
+    {
+      period: parseInt(p(v,1).value),
+      start:  parseInt(p(v,1).dataset.start),
+      type: "big"
+    },
+    {
+      period: parseInt(p(v,3).value),
+      start:  parseInt(p(v,3).dataset.start),
+      type: "small"
+    }
+  ];
+  configs.forEach(cfg=>{
+    if(!cfg.period || isNaN(cfg.start)) return;
+    for(let d=new Date(monthStart); d<=monthEnd; d.setDate(d.getDate()+1)){
+      let yearStart=new Date(d.getFullYear(),0,1);
+      let currentYday=Math.floor((d-yearStart)/(1000*60*60*24));
+      let diff=currentYday-cfg.start;
+      if(diff<0) diff+=365;
+      if(diff % cfg.period !== 0) continue;
+      if(d > today){
+        let day=d.getDate();
+        if(cfg.type=="big"){
+          if(!result.big.includes(day))
+            result.big.push(day);
+        }
+        if(cfg.type=="small"){
+          if(!result.small.includes(day))
+            result.small.push(day);
+        }
+      }
+    }
+  });
+}
+ return result;
+}
+
+function drawCalendar(container,y,m,big,small,today,futureBig,futureSmall){
+ const months=[
+ "Январь","Февраль","Март","Апрель","Май","Июнь",
+ "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+ ];
+ let firstDay=new Date(y,m-1,1);
+ let startWeekDay=firstDay.getDay(); // 0=вс
+ if(startWeekDay==0) startWeekDay=7; // делаем вс=7
+ startWeekDay--; // понедельник = 0
+ let last=new Date(y,m,0);
+ let days=last.getDate();
+ let canPrev=currentMonthOffset>-1;
+ let canNext=currentMonthOffset<1;
+ let html=`
+ <div class="calendarBox calendarSlide">
+   <div class="calHeader">
+     <div class="calBtn ${canPrev?'active':'disabled'}"
+          onclick="${canPrev?'changeMonth(-1)':''}">❮</div>
+     <div class="calTitle">${months[m-1]} ${y}</div>
+     <div class="calBtn ${canNext?'active':'disabled'}"
+          onclick="${canNext?'changeMonth(1)':''}">❯</div>
+   </div>
+   <div class="calGrid">
+ `;
+ for(let i=0;i<startWeekDay;i++){
+   html+=`<div></div>`;
+ }
+for(let d=1;d<=days;d++){
+  let cls="calDay";
+  let hasBig = big.includes(d);
+  let hasSmall = small.includes(d);
+  let hasFutureBig = futureBig.includes(d);
+  let hasFutureSmall = futureSmall.includes(d);
+  if(hasBig || hasSmall) cls += " watered";
+  else if(hasFutureBig || hasFutureSmall) cls += " future";
+  if(currentMonthOffset==0 && d==today)
+    cls+=" today";
+  let dot = "";          
+ let showBig = hasBig || hasFutureBig;
+ let showSmall = hasSmall || hasFutureSmall;
+
+ if(showBig && !showSmall){
+  dot = `<div class="calDot" style="background:#FEA500;"></div>`;
+}
+ else if(showSmall && !showBig){
+  dot = `<div class="calDot" style="background:#8F5DB6;"></div>`;
+}
+ else if(showBig && showSmall){
+  dot = `
+    <div class="calDot calDotLeft" style="background:#FEA500;"></div>
+    <div class="calDot calDotRight" style="background:#8F5DB6;"></div>
+  `;
+}
+  html+=`<div class="${cls}">${dot}${d}</div>`;
+}
+ html+=`</div></div>`;
+ container.innerHTML = html;
+}
+
+// Выносим переменную блокировки, чтобы не слать 100 запросов при быстром клике
+let isProcessing = false;
+
+function changeMonth(delta) {
+  if (isProcessing) return; // Защита от зависания ESP
+
+  const container = document.getElementById("calendarContainer");
+  const box = container.querySelector(".calendarBox");
+  if (!box) return;
+
+  isProcessing = true;
+  
+  // Упрощаем анимацию: используем только opacity, если translateX всё равно тормозит
+  const exitOffset = delta > 0 ? "-15px" : "15px";
+  const entryOffset = delta > 0 ? "15px" : "-15px";
+  box.style.transition = "opacity 0.25s, transform 0.25s";
+  box.style.opacity = "0";
+  box.style.transform = `translateX(${exitOffset})`;
+  setTimeout(() => {
+    currentMonthOffset += delta;
+    let now = new Date();
+    now.setMonth(now.getMonth() + currentMonthOffset);
+    // Используем шаблонные строки аккуратно
+    const url = `/calendar?y=${now.getFullYear()}&m=${now.getMonth() + 1}`;
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        let future = calculateFutureDays(now.getFullYear(), now.getMonth() + 1);
+        drawCalendar(container, now.getFullYear(), now.getMonth() + 1, 
+                     data.big, data.small, data.today, 
+                     future.big, future.small);
+        const newBox = container.querySelector(".calendarBox");
+        newBox.style.opacity = "0";
+        newBox.style.transform = `translateX(${entryOffset})`;
+        newBox.style.transition = "none"; // Сброс анимации для подготовки
+        requestAnimationFrame(() => {
+          newBox.style.transition = "opacity 0.25s, transform 0.25s";
+          newBox.style.opacity = "1";
+          newBox.style.transform = "translateX(0)";
+          isProcessing = false; // Разблокируем только после успеха
+        });
+      })
+      .catch(err => {
+        console.error(err);
+        isProcessing = false; // Разблокируем при ошибке сети
+      });
+  }, 200);
+}
+
+
+function createChart(canvasId, color, data) {
+  if (!data || data.length == 0) {
+    data = [{time:"--", val:0}];
+  }
+
+  if (charts[canvasId]) {
+    charts[canvasId].destroy();
+  }
+
+  let vals = data
+    .map(p => p.val)
+    .filter(v => v !== null && !isNaN(v));
+  if (vals.length === 0) vals = [0];
+
+  let min = Math.min(...vals);
+  let max = Math.max(...vals);
+  if (min === max) {
+    min -= 1;
+    max += 1;
+  }
+
+  let ctx = document.getElementById(canvasId).getContext("2d");
+  charts[canvasId] = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: data.map(p => p.time),
+      datasets: [{
+        data: data.map(p => p.val),
+        borderColor: color,
+        backgroundColor: color + "80",
+        fill: true,
+        tension: 0.4,
+        borderWidth: 1,
+        pointRadius: 0,          // видимые точки
+        pointHoverRadius: 5,    // увеличиваем область наведения для tooltip
+        pointHitRadius: 15       // увеличиваем чувствительную область клика на пик
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      aspectRatio: 2.0,
+      layout: {
+        padding: {
+          left: 6,
+          right: 14
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          enabled: true,
+          mode: 'nearest',
+          intersect: false
+        }
+      },
+      scales: {
+        x: {
+          offset: false,
+          bounds: "ticks",
+          grid: { color: "#E5E5E5" },
+          border: { color: "#000000", width: 1 },
+          ticks: {
+           font:{
+            size:10
+            },
+            autoSkip: false,
+            maxRotation: 0,
+            minRotation: 0,
+            padding: 2,
+            callback: function(value, index) {
+              let total = data.length - 1;
+             if(!data[index]) return "";
+
+let label = data[index].time;
+if(
+  index === 0 ||
+  index === Math.floor(total / 2) ||
+  index === total
+){
+  let parts = label.split(" ");
+  if(parts.length >= 2){
+    return [
+      parts[1],
+      parts[0]
+    ];
+  }
+  return label;
+}
+              return "";
+            }
+          }
+        },
+        y: {
+          grid: { color: "#E5E5E5" },
+          border: { color: "#000000", width: 1 },
+          ticks: {
+           font:{
+            size:10
+            },
+            count: 6,
+            padding: 5,
+            callback: function(value) {
+              return value.toFixed(1);                // ВСЕ значения всегда с одним знаком после запятой
+            }
+          },
+          min: Math.floor(min - 1),
+          max: Math.ceil(max + 1)
+        }
+      }
+    }
+  });
+
+  return charts[canvasId];
+}
+
+function loadClimate(){
+let period = climateScales[climateScaleIndex].param;
+fetch("/climate?period="+period+"&offset="+climateOffset)
+.then(r=>r.json())
+.then(data=>{
+if(!data) return;
+for(let i=1;i<=3;i++){
+createChart("tempChart"+i,"#F15348",data["t"+i]);
+createChart("humChart"+i,"#4187C3",data["h"+i]);
+}
+})
+.catch(e=>console.log("climate error",e));
+}
+
+function scaleUp(){
+if(climateScaleIndex<climateScales.length-1){
+climateScaleIndex++;
+updateScale();
+}
+}
+
+function scaleDown(){
+if(climateScaleIndex>0){
+climateScaleIndex--;
+updateScale();
+}
+}
+
+function periodBack(){
+climateOffset--;
+loadClimate();
+}
+
+function periodForward(){
+if(climateOffset < 0){
+climateOffset++;
+loadClimate();
+}
+}
+
+function updateScale(){
+let label = climateScales[climateScaleIndex].label;
+// обновляем подписи у каждого графика
+for(let i=1;i<=3;i++){
+  document.getElementById("scale"+i+"_temp").innerText = label;
+  document.getElementById("scale"+i+"_hum").innerText = label;
+ }
+climateOffset = 0;
+loadClimate();
+}
+
+</script>
+<script>
+
+let charts = {};
+
+let climateScaleIndex=0;
+let climateOffset=0;
+const climateScales=[
+{label:"1 час",param:"1h"},
+{label:"6 часов",param:"6h"},
+{label:"12 часов",param:"12h"},
+{label:"1 сутки",param:"24h"}
+];
+
+window.addEventListener("load", () => {
+  setTimeout(()=>{
+    fullUpdate();
+  },300);
+});
+
+</script>
+</body>
+</html>
